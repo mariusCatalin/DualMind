@@ -1,16 +1,16 @@
 # DualMind
 
-DualMind este un MVP web în care doi agenți LLM conversează între ei pe un topic ales de utilizator. Backend-ul coordonează alternarea turnurilor prin WebSocket, iar fiecare conversație este salvată automat în SQLite pentru reluare și istoric.
+DualMind is a web MVP where two LLM agents talk to each other around a user-defined topic. The backend orchestrates alternating turns over WebSocket, and each conversation is automatically stored in SQLite so it can be resumed later.
 
-## Ce face acum
+## Current capabilities
 
-- configurezi separat Agent A și Agent B: provider, model, temperatură și system prompt
-- pornești, pui pe pauză, reiei și oprești conversații din UI
-- primești mesaje live prin WebSocket pe măsură ce agenții răspund
-- salvează local conversațiile în SQLite
-- permite reluarea conversațiilor anterioare
-- suportă moduri de prompting: `insight`, `debate`, `collaborative`
-- generează o sinteză finală la încheierea conversației
+- configure Agent A and Agent B independently: provider, model, temperature, and system prompt
+- start, pause, resume, and stop conversations from the UI
+- receive live messages over WebSocket as each agent responds
+- persist conversations locally in SQLite
+- reload and resume previous conversations
+- support multiple prompting modes: `insight`, `debate`, `collaborative`
+- generate a final synthesis when the conversation ends
 
 ## Stack
 
@@ -18,10 +18,10 @@ DualMind este un MVP web în care doi agenți LLM conversează între ei pe un t
 - **Frontend:** Vue 3, Pinia, Vite
 - **LLM providers:**
   - Gemini via CLI auth
-  - OpenAI / Codex via CLI auth sau `OPENAI_API_KEY`
-  - Alibaba / Bailian-compatible via `ALIBABA_API_KEY` (cu fallback pe `BAILIAN_API_KEY`)
+  - OpenAI / Codex via CLI auth or `OPENAI_API_KEY`
+  - Alibaba / Bailian-compatible models via `ALIBABA_API_KEY` (with fallback to `BAILIAN_API_KEY`)
 
-## Structură proiect
+## Project structure
 
 ```text
 dualmind/
@@ -51,27 +51,27 @@ dualmind/
 └── README.md
 ```
 
-## Cerințe
+## Requirements
 
 - Python 3.11+
 - Node.js 20+
-- `gemini` CLI instalat și autentificat dacă vrei să folosești modelele Gemini
-- credențiale valide pentru providerii pe care vrei să-i folosești
+- `gemini` CLI installed and authenticated if you want to use Gemini models
+- valid credentials for whichever providers you want to use
 
-## Configurare mediu
+## Environment setup
 
-Aplicația încarcă automat variabilele de mediu din `backend/.env` la pornire.
+The application automatically loads environment variables from `backend/.env` at startup.
 
-### 1. Creează fișierul de configurare locală
+### 1. Create the local config file
 
 ```bash
 cd backend
 cp .env.example .env
 ```
 
-### 2. Completează doar providerii de care ai nevoie
+### 2. Fill in only the providers you want to use
 
-Exemplu `backend/.env`:
+Example `backend/.env`:
 
 ```env
 ALIBABA_API_KEY=your_alibaba_key
@@ -79,24 +79,24 @@ BAILIAN_API_KEY=your_legacy_bailian_key
 OPENAI_API_KEY=your_openai_key
 ```
 
-### Autentificare pe provideri
+### Provider authentication
 
 #### Gemini
 
-Gemini folosește **CLI auth**, nu un API key obligatoriu în `.env`.
-Dacă `gemini` CLI este deja autentificat local, backend-ul poate folosi modelele configurate în `backend/config.yaml`.
+Gemini uses **CLI authentication**, not a mandatory API key in `.env`.
+If the `gemini` CLI is already authenticated locally, the backend can use the models defined in `backend/config.yaml`.
 
 #### OpenAI / Codex
 
-Poți folosi:
-- `OPENAI_API_KEY` în `backend/.env`, sau
-- autentificare existentă a Codex CLI pe mașina locală
+You can use either:
+- `OPENAI_API_KEY` in `backend/.env`, or
+- an existing local Codex CLI authentication session
 
-#### Alibaba / Bailian-compatible
+#### Alibaba / Bailian-compatible models
 
-Codul caută în primul rând `ALIBABA_API_KEY`, apoi folosește fallback pe `BAILIAN_API_KEY`.
+The code looks for `ALIBABA_API_KEY` first, then falls back to `BAILIAN_API_KEY`.
 
-## Rulare locală
+## Running locally
 
 ### Backend
 
@@ -116,30 +116,30 @@ npm install
 npm run dev -- --host 0.0.0.0 --port 5173
 ```
 
-## Cum comunică frontend-ul cu backend-ul
+## How the frontend talks to the backend
 
-În dezvoltare, frontend-ul folosește proxy Vite către backend:
+In development, the frontend uses a Vite proxy to forward requests to the backend:
 
 - `http://localhost:5173/api/*` → `http://localhost:8000/api/*`
 - `ws://localhost:5173/ws/*` → `ws://localhost:8000/ws/*`
 
-## Persistență locală
+## Local persistence
 
-Conversațiile sunt salvate local în:
+Conversations are stored locally in:
 
 ```text
 backend/data/dualmind.db
 ```
 
-Fișierul bazei de date este **intenționat exclus din Git**. Repo-ul păstrează doar structura directorului `backend/data/`.
+The database file is **intentionally excluded from Git**. The repository only keeps the `backend/data/` directory structure.
 
-## API și flux
+## API and flow
 
 ### HTTP
 
-- `GET /api/providers` — întoarce providerii și modelele disponibile
-- `GET /api/conversations` — întoarce sumarul conversațiilor
-- `GET /api/conversations/{id}` — întoarce topicul, configurația și mesajele unei conversații
+- `GET /api/providers` — returns the available providers and models
+- `GET /api/conversations` — returns conversation summaries
+- `GET /api/conversations/{id}` — returns the topic, configuration, and messages for a conversation
 
 ### WebSocket
 
@@ -149,7 +149,7 @@ Endpoint:
 /ws/conversation
 ```
 
-Comenzi acceptate:
+Accepted commands:
 
 ```json
 { "action": "start", "payload": { "topic": "...", "agent_a": {}, "agent_b": {} } }
@@ -159,26 +159,26 @@ Comenzi acceptate:
 { "action": "ping", "payload": {} }
 ```
 
-La `start`, backend-ul pornește cu Agent A și alternează automat cu Agent B până la `max_turns` sau până la `stop`.
-La final, dacă există mesaje, generează și o sinteză finală.
+On `start`, the backend begins with Agent A and then alternates automatically with Agent B until `max_turns` is reached or a `stop` command is received.
+If the conversation contains messages, the backend also generates a final synthesis at the end.
 
-## Note de dezvoltare
+## Development notes
 
-- Configurația providerilor este definită în `backend/config.yaml`.
-- Backend-ul permite CORS deschis implicit pentru dezvoltare locală.
-- Proiectul este în acest moment un **MVP orientat spre development local**, nu un setup de producție complet hardenizat.
-- Foldere precum `backend/venv`, `frontend/node_modules`, `frontend/dist` și baza SQLite locală sunt excluse din Git.
+- Provider configuration lives in `backend/config.yaml`.
+- The backend currently allows open CORS by default for local development.
+- At this stage, the project is an **MVP optimized for local development**, not a fully production-hardened deployment.
+- Directories such as `backend/venv`, `frontend/node_modules`, `frontend/dist`, and the local SQLite database are excluded from Git.
 
-## Pregătire pentru GitHub
+## GitHub-ready setup
 
-Repo-ul este pregătit să fie publicat fără a include:
+This repository is prepared for publishing without including:
 
-- dependințe locale instalate
+- locally installed dependencies
 - build artifacts
-- fișiere `.env`
-- baza de date locală SQLite
+- `.env` files
+- the local SQLite database
 
-Dacă vrei să urci proiectul pe GitHub:
+If you want to push the project to GitHub:
 
 ```bash
 git init
@@ -187,4 +187,4 @@ git status
 git commit -m "Prepare DualMind for GitHub"
 ```
 
-După asta poți conecta remote-ul și face push.
+Then add a remote and push as usual.
