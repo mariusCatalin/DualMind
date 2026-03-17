@@ -1,0 +1,44 @@
+providers:
+  # Gemini via CLI auth
+  gemini-3.1-pro-preview:
+    type: gemini_cli
+    provider: gemini
+    model: gemini-3.1-pro-preview
+    enabled: true
+  gemini-3-flash-preview:
+    type: gemini_cli
+    provider: gemini
+    model: gemini-3-flash-preview
+    enabled: true
+
+  # OpenAI/Codex via CLI auth
+  gpt-5.4:
+    type: codex_cli
+    provider: openai
+    model: gpt-5.4
+    enabled: true
+  gpt-5.3-codex:
+    type: codex_cli
+    provider: openai
+    model: gpt-5.3-codex
+    enabled: true
+
+  # Alibaba/Bailian via API key
+  qwen3.5-plus:
+    type: api_key
+    provider: alibaba
+    model: qwen3.5-plus
+    enabled: true
+    env_var: ALIBABA_API_KEY
+  glm-5:
+    type: api_key
+    provider: alibaba
+    model: glm-5
+    enabled: true
+    env_var: ALIBABA_API_KEY
+  kimi-k2.5:
+    type: api_key
+    provider: alibaba
+    model: kimi-k2.5
+    enabled: true
+    env_var: ALIBABA_API_KEY
